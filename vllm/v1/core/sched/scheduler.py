@@ -235,6 +235,9 @@ class Scheduler(SchedulerInterface):
         req_index = 0
         while req_index < len(self.running) and token_budget > 0:
             request = self.running[req_index]
+            print("PALAK: req_index: ", req_index)
+            print("PALAK: request: ", request, " request id: ", request.request_id, " arrival time: ", request.arrival_time, " stop reason: ", request.stop_reason, " status: ", request.status, " num_computed_tokens: ", request.num_computed_tokens)
+            print("PALAK: len(self.running): ", len(self.running))
 
             if (
                 request.num_output_placeholders > 0
@@ -257,6 +260,9 @@ class Scheduler(SchedulerInterface):
                 + request.num_output_placeholders
                 - request.num_computed_tokens
             )
+
+            print("PALAK: num_new_tokens: ", num_new_tokens)
+
             if 0 < self.scheduler_config.long_prefill_token_threshold < num_new_tokens:
                 num_new_tokens = self.scheduler_config.long_prefill_token_threshold
             num_new_tokens = min(num_new_tokens, token_budget)
@@ -724,6 +730,8 @@ class Scheduler(SchedulerInterface):
             finished_req_ids=self.finished_req_ids,
             free_encoder_mm_hashes=self.encoder_cache_manager.get_freed_mm_hashes(),
         )
+
+        print("PALAK: scheduler_output: ", scheduler_output)
 
         # NOTE(Kuntai): this function is designed for multiple purposes:
         # 1. Plan the KV cache store
@@ -1435,7 +1443,7 @@ class Scheduler(SchedulerInterface):
         connector_stats_payload = (
             kv_connector_stats.data if kv_connector_stats else None
         )
-        return SchedulerStats(
+        temp_scheduler_stats = SchedulerStats(
             num_running_reqs=len(self.running),
             num_waiting_reqs=len(self.waiting),
             kv_cache_usage=self.kv_cache_manager.usage,
@@ -1445,6 +1453,8 @@ class Scheduler(SchedulerInterface):
             spec_decoding_stats=spec_stats,
             kv_connector_stats=connector_stats_payload,
         )
+        print("PALAK: temp_scheduler_stats: ", temp_scheduler_stats)
+        return temp_scheduler_stats
 
     def make_spec_decoding_stats(
         self,

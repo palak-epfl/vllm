@@ -4,7 +4,7 @@
 import time
 from collections import defaultdict, deque
 from dataclasses import dataclass, field
-from typing import TYPE_CHECKING, Any
+from typing import TYPE_CHECKING, Any, Optional, List
 
 import vllm.envs as envs
 from vllm.v1.spec_decode.metrics import SpecDecodingStats
@@ -187,6 +187,9 @@ class SchedulerStats:
 @dataclass
 class RequestStateStats:
     """Stats that need to be tracked across delta updates."""
+    #### PALAK
+    custom_request_id: Optional[str] = None
+    inter_token_latencies_for_this_req: List[float] = field(default_factory=list)
 
     num_generation_tokens: int = 0
 
@@ -211,6 +214,11 @@ class FinishedRequestStats:
     """Stats associated with a finished request."""
 
     finish_reason: "FinishReason"
+
+    #### PALAK
+    custom_request_id: Optional[str] = None
+    inter_token_latencies_for_this_req: List[float] = field(default_factory=list)
+
     e2e_latency: float = 0.0
     num_prompt_tokens: int = 0
     num_generation_tokens: int = 0
@@ -364,7 +372,12 @@ class IterationStats:
             decode_time=decode_time,
             mean_time_per_output_token=mean_time_per_output_token,
             is_corrupted=req_stats.is_corrupted,
+            #### PALAK
+            custom_request_id=req_stats.custom_request_id or "random_custom_request_id",
+            inter_token_latencies_for_this_req=req_stats.inter_token_latencies_for_this_req
         )
+
+        print("PALAK: finished request: ", finished_req)
         self.finished_requests.append(finished_req)
 
         # Count corrupted requests when they finish (only once per request)

@@ -416,6 +416,7 @@ class OpenAIServing:
 
             tasks = []
             request_id_batch = f"{request_id}-{random_uuid()}"
+            print("PALAK: this is request_id_batch: ", request_id_batch)
 
             for i, (individual_prompt, lora_req) in enumerate(
                 zip(prompts_batch, lora_req_batch)
@@ -682,6 +683,7 @@ class OpenAIServing:
 
             for i, engine_prompt in enumerate(ctx.engine_prompts):
                 request_id_item = f"{ctx.request_id}-{i}"
+                print("PALAK: request_id_item: ", request_id_item)
 
                 self._log_inputs(
                     request_id_item,
@@ -1339,17 +1341,29 @@ class OpenAIServing:
 
         return None
 
+    # @staticmethod
+    # def _base_request_id(
+    #     raw_request: Request | None, default: str | None = None
+    # ) -> str | None:
+    #     """Pulls the request id to use from a header, if provided"""
+    #     if raw_request is not None and (
+    #         (req_id := raw_request.headers.get("X-Request-Id")) is not None
+    #     ):
+    #         return req_id
+
+    #     return random_uuid() if default is None else default
+
     @staticmethod
     def _base_request_id(
         raw_request: Request | None, default: str | None = None
     ) -> str | None:
         """Pulls the request id to use from a header, if provided"""
-        if raw_request is not None and (
-            (req_id := raw_request.headers.get("X-Request-Id")) is not None
-        ):
-            return req_id
+        print("PALAK: inside _base_request_id method")
+        default = default or random_uuid()
+        if raw_request is None:
+            return default
 
-        return random_uuid() if default is None else default
+        return raw_request.headers.get("X-Request-Id", default)
 
     @staticmethod
     def _get_data_parallel_rank(raw_request: Request | None) -> int | None:

@@ -130,7 +130,9 @@ class RequestState:
         self.queue = queue
         self.num_cached_tokens = 0
 
-        self.stats = RequestStateStats(arrival_time=arrival_time) if log_stats else None
+        # self.stats = RequestStateStats(arrival_time=arrival_time) if log_stats else None
+        self.stats = RequestStateStats(arrival_time=arrival_time, custom_request_id=request_id) if log_stats else None #### PALAK
+        print("PALAK: self.stats: RequestStateStats: ", self.stats)
 
         # Stream Interval
         self.stream_interval = stream_interval
@@ -174,7 +176,7 @@ class RequestState:
             assert request.pooling_params is not None
             output_kind = request.pooling_params.output_kind
 
-        return cls(
+        temp_cls = cls(
             request_id=request.request_id,
             parent_req=parent_req,
             request_index=request_index,
@@ -196,6 +198,10 @@ class RequestState:
             log_stats=log_stats,
             stream_interval=stream_interval,
         )
+
+        print("PALAK: temp_cls: ", temp_cls, request.request_id, parent_req, request_index, output_kind, prompt, request.arrival_time, queue, log_stats, stream_interval)
+
+        return temp_cls
 
     def make_request_output(
         self,
